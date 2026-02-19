@@ -1,0 +1,142 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pankaj Business Shop</title>
+
+<style>
+body{font-family:Arial;background:#eef2f3;margin:0;text-align:center}
+header{background:#111;color:#fff;padding:15px;font-size:24px}
+.container{display:flex;flex-wrap:wrap;justify-content:center}
+.product{background:#fff;margin:15px;padding:15px;width:220px;border-radius:10px;box-shadow:0 0 10px gray}
+.product img{width:150px;height:150px;object-fit:cover}
+button{padding:10px;border:none;border-radius:5px;margin-top:5px;cursor:pointer}
+.add{background:green;color:white}
+.remove{background:red;color:white}
+#cart,#customer{background:#fff;margin:20px;padding:20px;border-radius:10px}
+#waBtn{background:#25D366;color:white;font-size:18px}
+input,textarea{padding:10px;margin:5px;width:250px}
+</style>
+
+</head>
+<body>
+
+<header>Pankaj Business Shop 🛒</header>
+
+<div id="customer">
+<h2>Customer Details</h2>
+<input type="text" id="cname" placeholder="Customer Name"><br>
+<input type="text" id="cphone" placeholder="Phone Number"><br>
+<textarea id="caddress" placeholder="Address"></textarea>
+</div>
+
+<div class="container" id="products"></div>
+
+<div id="cart">
+<h2>Cart</h2>
+<ul id="cartItems"></ul>
+<h3 id="total">Total: ₹0</h3>
+<button id="waBtn" onclick="orderWhatsApp()">Place Order on WhatsApp</button>
+</div>
+
+<script>
+
+// Unlimited Products
+let products=[
+{name:"Shoes",price:500,image:"shoes.jpg"},
+{name:"Watch",price:1000,image:"watch.jpg"},
+{name:"Shirt",price:700,image:"shirt.webp"},
+{name:"Bag",price:900,image:"bag.webp"},
+{name:"Wedding dress",price:5000,image:"wedding dress.webp"},
+{name:"Pent",price:800,image:"pent.webp"},
+{name:"Jacket",price:1200,image:"jacket.webp"},
+
+];
+
+let cart=JSON.parse(localStorage.getItem("cart"))||[];
+let total=0;
+
+// Show Products
+let productDiv=document.getElementById("products");
+
+products.forEach((p,index)=>{
+
+productDiv.innerHTML+=`
+<div class="product">
+<img src="${p.image}">
+<h3>${p.name}</h3>
+<p>₹${p.price}</p>
+<button class="add" onclick="addToCart(${index})">Add to Cart</button>
+</div>`;
+
+});
+
+// Add to cart
+function addToCart(index){
+cart.push(products[index]);
+localStorage.setItem("cart",JSON.stringify(cart));
+showCart();
+}
+
+// Show cart
+function showCart(){
+let list=document.getElementById("cartItems");
+list.innerHTML="";
+total=0;
+
+cart.forEach((item,i)=>{
+
+list.innerHTML+=`<li>
+${item.name} ₹${item.price}
+<button class="remove" onclick="removeItem(${i})">X</button>
+</li>`;
+
+total+=item.price;
+
+});
+
+document.getElementById("total").innerText="Total: ₹"+total;
+}
+
+// Remove
+function removeItem(i){
+cart.splice(i,1);
+localStorage.setItem("cart",JSON.stringify(cart));
+showCart();
+}
+
+// WhatsApp Order
+function orderWhatsApp(){
+
+let name=document.getElementById("cname").value;
+let phone=document.getElementById("cphone").value;
+let address=document.getElementById("caddress").value;
+
+if(!name||!phone||!address){
+alert("Fill customer details");
+return;
+}
+
+let msg=`New Order%0AName: ${name}%0APhone: ${phone}%0AAddress: ${address}%0A%0AProducts:%0A`;
+
+cart.forEach(item=>{
+msg+=`${item.name} ₹${item.price}%0A`;
+});
+
+msg+=`Total: ₹${total}`;
+
+let number="+91 9761957387"; // apna number
+
+window.open(`https://wa.me/${number}?text=${msg}`);
+
+}
+
+showCart();
+
+</script>
+
+</body>
+</html>
